@@ -111,6 +111,7 @@ export function Navbar({
           {/* Christmas BGM Toggle */}
           <button
             type="button"
+            data-bgm-control="true"
             onClick={onToggleBgm}
             aria-label={bgmPlaying ? 'Pause Christmas BGM' : 'Play Christmas BGM'}
             title={bgmPlaying ? 'Pause Christmas BGM' : 'Play Cozy Christmas BGM'}

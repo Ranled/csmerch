@@ -51,6 +51,7 @@ export function BgmFloatingDock({
           <div className="mt-3 flex items-center gap-2">
             <button
               type="button"
+              data-bgm-control="true"
               onClick={onTogglePlay}
               className="btn-press flex h-8 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#141518] px-3 font-mono text-[10px] font-bold tracking-wider text-[#F5C92A] uppercase"
             >
@@ -86,6 +87,7 @@ export function BgmFloatingDock({
         <div className="flex items-center gap-1 rounded-full border border-[#E5B91C]/55 bg-white/95 p-1 pr-2.5 shadow-lg backdrop-blur-md">
           <button
             type="button"
+            data-bgm-control="true"
             onClick={onTogglePlay}
             aria-label={isPlaying ? 'Pause Christmas BGM' : 'Play Christmas BGM'}
             className="btn-press flex h-8 w-8 items-center justify-center rounded-full bg-[#141518] text-[#F5C92A]"

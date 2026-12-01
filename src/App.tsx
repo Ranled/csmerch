@@ -68,6 +68,12 @@ export function App() {
     showBag: false,
   });
   const toastTimer = useRef<number | null>(null);
+  const userPausedBgmRef = useRef(false);
+  const bgmPlayingRef = useRef(false);
+
+  useEffect(() => {
+    bgmPlayingRef.current = bgmPlaying;
+  }, [bgmPlaying]);
 
   const showToast = useCallback((message: string, showBag = false) => {
     setToast({ message, showBag });
@@ -91,19 +97,77 @@ export function App() {
     }
   }, [cart]);
 
-  // Sync BGM track updates and clean up on unmount
+  // Auto-play Christmas BGM on load (and seamlessly unlock on first tap/click if browser blocks autoplay)
   useEffect(() => {
     bgmEngine.setOnTrackChange((idx) => setBgmTrack(idx));
+    let cancelled = false;
+
+    const cleanupUnlock = () => {
+      window.removeEventListener('pointerdown', unlockOnFirstGesture, true);
+      window.removeEventListener('touchstart', unlockOnFirstGesture, true);
+      window.removeEventListener('keydown', unlockOnFirstGesture, true);
+      window.removeEventListener('click', unlockOnFirstGesture, true);
+    };
+
+    const unlockOnFirstGesture = (e: Event) => {
+      if (cancelled || userPausedBgmRef.current || bgmPlayingRef.current) {
+        cleanupUnlock();
+        return;
+      }
+      // If the user clicked the explicit BGM toggle button, let its own handler manage state
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-bgm-control="true"]')) {
+        cleanupUnlock();
+        return;
+      }
+      bgmEngine.start().then((ok) => {
+        if (!cancelled && ok && !userPausedBgmRef.current) {
+          setBgmPlaying(true);
+          cleanupUnlock();
+        }
+      });
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        if (bgmPlayingRef.current) {
+          bgmEngine.pause();
+        }
+      } else if (!userPausedBgmRef.current && bgmPlayingRef.current) {
+        bgmEngine.start().catch(() => {});
+      }
+    };
+
+    // Attempt immediate autoplay right when the page opens
+    bgmEngine.start().then((ok) => {
+      if (cancelled) return;
+      if (ok && !userPausedBgmRef.current) {
+        setBgmPlaying(true);
+      } else {
+        window.addEventListener('pointerdown', unlockOnFirstGesture, { capture: true, passive: true });
+        window.addEventListener('touchstart', unlockOnFirstGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', unlockOnFirstGesture, { capture: true });
+        window.addEventListener('click', unlockOnFirstGesture, { capture: true });
+      }
+    });
+
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
+      cancelled = true;
+      cleanupUnlock();
+      document.removeEventListener('visibilitychange', onVisibility);
       bgmEngine.pause();
     };
   }, []);
 
   const handleToggleBgm = useCallback(async () => {
     if (bgmPlaying) {
+      userPausedBgmRef.current = true;
       bgmEngine.pause();
       setBgmPlaying(false);
     } else {
+      userPausedBgmRef.current = false;
       const started = await bgmEngine.start();
       setBgmPlaying(started);
       if (started) {
@@ -116,6 +180,7 @@ export function App() {
     const next = bgmEngine.nextTrack();
     setBgmTrack(next);
     if (!bgmPlaying) {
+      userPausedBgmRef.current = false;
       bgmEngine.start().then((ok) => setBgmPlaying(ok));
     }
   }, [bgmPlaying]);

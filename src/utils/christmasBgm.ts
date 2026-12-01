@@ -172,7 +172,12 @@ class ChristmasBgmEngine {
   }
 
   private scheduler = () => {
-    if (!this.ctx || !this.isPlaying) return;
+    if (!this.ctx || !this.isPlaying || this.ctx.state !== 'running') return;
+
+    // Prevent burst of catch-up notes if tab/app was backgrounded on mobile
+    if (this.nextNoteTime < this.ctx.currentTime - 0.12) {
+      this.nextNoteTime = this.ctx.currentTime + 0.05;
+    }
 
     const scheduleAhead = 0.22;
     while (this.nextNoteTime < this.ctx.currentTime + scheduleAhead) {
@@ -200,12 +205,25 @@ class ChristmasBgmEngine {
     }
   };
 
-  public async start() {
+  public async start(): Promise<boolean> {
     this.ensureContext();
     if (!this.ctx) return false;
+
     if (this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+      try {
+        await Promise.race([
+          this.ctx.resume(),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 180)),
+        ]);
+      } catch {
+        return false;
+      }
     }
+
+    if (this.ctx.state !== 'running') {
+      return false;
+    }
+
     if (this.isPlaying) return true;
     this.isPlaying = true;
     this.nextNoteTime = this.ctx.currentTime + 0.06;
