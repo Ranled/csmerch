@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-yellow: #E5B91C;
+  --color-brand-gold: #F5C92A;
+  --color-brand-amber: #9E7B07;
+  --color-brand-cream: #FFFBEB;
+  --color-brand-ink: #141518;
+  --color-brand-snow: #F6F7FA;
+  --color-festive-red: #B01717;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  color: #141518;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #ffffff;
+}
+
+/* Signature editorial chamfered frame inspired by technical streetwear catalogs */
+.chamfer-card {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+}
+
+.chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+/* Subtle concentric studio halo echoing the product pubmats */
+.studio-rings {
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(245, 201, 42, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    repeating-radial-gradient(
+      circle at 50% 48%,
+      rgba(20, 21, 24, 0.04) 0px,
+      rgba(20, 21, 24, 0.04) 1px,
+      transparent 1px,
+      transparent 76px
+    );
+}
+
+/* Responsive tactile press feedback (Emil Kowalski design engineering principle) */
+.btn-press {
+  transition: transform 150ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-press:active {
+  transform: scale(0.97);
+}
+
+/* Desktop-only hover lift to prevent sticky hover artifacts on mobile touch */
+@media (hover: hover) and (pointer: fine) {
+  .card-hover {
+    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 200ms ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px -18px rgba(20, 21, 24, 0.16), 0 0 0 1px rgba(229, 185, 28, 0.55);
+  }
+  .card-hover:hover .card-img {
+    transform: scale(1.035);
+  }
+}
+
+.card-img {
+  transition: transform 340ms var(--ease-out);
+  will-change: transform;
+}
+
+/* Smooth GPU-composited mascot animations (transform-only, 60fps mobile safe) */
+@keyframes mascot-bee-float {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-3deg);
+  }
+  33% {
+    transform: translate3d(5px, -11px, 0) rotate(2deg);
+  }
+  66% {
+    transform: translate3d(-4px, -5px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes mascot-frog-chill {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.02);
+  }
+}
+
+@keyframes mascot-fish-swim {
+  0%, 100% {
+    transform: translate3d(-6px, 2px, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(7px, -7px, 0) rotate(4deg);
+  }
+}
+
+@keyframes mascot-panda-sleep {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0) scaleY(1.035);
+  }
+}
+
+@keyframes mascot-spider-dangle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-5deg);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0) rotate(5deg);
+  }
+}
+
+@keyframes mascot-apple-peek {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0) rotate(-4deg);
+  }
+  45% {
+    transform: translate3d(3px, -8px, 0) rotate(5deg);
+  }
+  75% {
+    transform: translate3d(-2px, -3px, 0) rotate(1deg);
+  }
+}
+
+@keyframes ornament-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.anim-bee {
+  animation: mascot-bee-float 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-frog {
+  animation: mascot-frog-chill 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-fish {
+  animation: mascot-fish-swim 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-panda {
+  animation: mascot-panda-sleep 4.2s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.anim-spider {
+  animation: mascot-spider-dangle 4.6s ease-in-out infinite;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.anim-apple {
+  animation: mascot-apple-peek 3.9s ease-in-out infinite;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.anim-ornament {
+  animation: ornament-sway 5.2s ease-in-out infinite;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.anim-marquee {
+  animation: marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.anim-eq-1 {
+  animation: eq-bar 0.75s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.anim-eq-2 {
+  animation: eq-bar 0.55s ease-in-out 0.15s infinite;
+  transform-origin: bottom;
+}
+
+.anim-eq-3 {
+  animation: eq-bar 0.85s ease-in-out 0.3s infinite;
+  transform-origin: bottom;
+}
+
+/* Modal & Drawer transitions (start from scale(0.96), never scale(0)) */
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawer-enter {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.anim-modal {
+  animation: modal-enter 220ms var(--ease-out) both;
+}
+
+.anim-sheet {
+  animation: sheet-enter 260ms var(--ease-drawer) both;
+}
+
+.anim-drawer {
+  animation: drawer-enter 280ms var(--ease-drawer) both;
+}
+
+.anim-backdrop {
+  animation: backdrop-fade 180ms ease-out both;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f7fa;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d7de;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e5b91c;
+}
+
+/* Respect accessibility reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .anim-bee,
+  .anim-frog,
+  .anim-fish,
+  .anim-panda,
+  .anim-spider,
+  .anim-apple,
+  .anim-ornament,
+  .anim-marquee,
+  .anim-eq-1,
+  .anim-eq-2,
+  .anim-eq-3 {
+    animation: none !important;
+  }
+}
